@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tamnova Wi-Fi Hotspot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="max-w-md w-full bg-slate-800 rounded-2xl shadow-xl p-6 border border-slate-700">
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-bold text-cyan-400">Tamnova Wi-Fi</h1>
+            <p class="text-xs text-slate-400 mt-1">MAC: {{ client_mac }} | IP: {{ client_ip }}</p>
+        </div>
+
+        {% if is_blocked %}
+        <div class="bg-red-500/20 border border-red-500 text-red-300 p-4 rounded-xl text-center">
+            <p class="font-bold">আপনার ডিভাইসটি ব্লক করা হয়েছে!</p>
+            <p class="text-sm mt-1">বিস্তারিত জানতে অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
+        </div>
+        {% else %}
+        <form action="/pay-demo" method="post" class="space-y-4">
+            <input type="hidden" name="client_mac" value="{{ client_mac }}">
+            <input type="hidden" name="client_ip" value="{{ client_ip }}">
+            <input type="hidden" name="gateway_url" value="{{ gateway_url }}">
+            <input type="hidden" name="hid" value="{{ hid }}">
+
+            <p class="text-sm text-slate-300 font-medium">একটি ইন্টারনেট প্যাকেজ বেছে নিন:</p>
+            <div class="space-y-3">
+                {% for pkg in packages %}
+                <label class="flex items-center justify-between p-4 bg-slate-700/60 hover:bg-slate-700 rounded-xl cursor-pointer border border-slate-600">
+                    <div class="flex items-center gap-3">
+                        <input type="radio" name="package_id" value="{{ pkg.id }}" required class="w-4 h-4 text-cyan-500">
+                        <div>
+                            <div class="font-semibold text-white">{{ pkg.name }}</div>
+                            <div class="text-xs text-slate-400">মেয়াদ: {{ pkg.duration_minutes }} মিনিট</div>
+                        </div>
+                    </div>
+                    <div class="text-lg font-bold text-cyan-400">৳{{ pkg.price }}</div>
+                </label>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 rounded-xl font-bold text-white shadow-lg transition">
+                পেমেন্ট করুন (Auto Demo Pay)
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</body>
+</html>
