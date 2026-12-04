@@ -15,8 +15,18 @@ SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY", "")
 FAS_KEY = os.getenv("FAS_KEY", "tamnova_secret_key_2026")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin1234")
+HELPLINE_NUMBER = os.getenv("HELPLINE_NUMBER", "01700000000")
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY) if (SUPABASE_URL and SUPABASE_KEY) else None
+
+def format_validity_bn(minutes: int) -> str:
+    if minutes % 1440 == 0:
+        days = minutes // 1440
+        return f"{days} দিন"
+    if minutes % 60 == 0:
+        hours = minutes // 60
+        return f"{hours} ঘণ্টা"
+    return f"{minutes} মিনিট"
 
 @app.get("/health")
 async def health_check():
@@ -24,7 +34,7 @@ async def health_check():
 
 @app.get("/", response_class=HTMLResponse)
 @app.get("/portal", response_class=HTMLResponse)
-async def captive_portal(request: Request, fas: str = "", iv: str = ""):
+async def captive_portal(request: Request, fas: str = "", iv: str = "", renew: int = 0):
     client_mac = "Unknown"
     client_ip = request.client.host if request.client else "Unknown"
     gateway_url = ""
@@ -43,22 +53,54 @@ async def captive_portal(request: Request, fas: str = "", iv: str = ""):
 
     packages = []
     is_blocked = False
+    is_expired = False
+
     if supabase:
         pkg_res = supabase.table("packages").select("*").eq("is_active", True).order("price").execute()
-        packages = pkg_res.data or []
+        raw_packages = pkg_res.data or []
+        for p in raw_packages:
+            dl = int(p.get("download_kbps") or 0)
+            p["data_label"] = "আনলিমিটেড" if dl == 0 else f"{round(dl / 1024, 1)} Mbps"
+            p["validity_label"] = format_validity_bn(int(p.get("duration_minutes") or 60))
+            packages.append(p)
+
         if client_mac != "Unknown":
-            sess_res = supabase.table("sessions").select("*").eq("mac_address", client_mac).order("created_at", desc=True).limit(1).execute()
-            if sess_res.data and sess_res.data[0]["status"] == "blocked":
-                is_blocked = True
+            sess_res = (
+                supabase.table("sessions")
+                .select("*")
+                .eq("mac_address", client_mac)
+                .order("created_at", desc=True)
+                .limit(1)
+                .execute()
+            )
+            if sess_res.data:
+                latest = sess_res.data[0]
+                if latest.get("status") == "blocked":
+                    is_blocked = True
+                elif renew == 0 and latest.get("expires_at"):
+                    try:
+                        exp_str = latest["expires_at"].replace("Z", "+00:00")
+                        exp_dt = datetime.fromisoformat(exp_str)
+                        if exp_dt.tzinfo is None:
+                            exp_dt = exp_dt.replace(tzinfo=timezone.utc)
+                        if datetime.now(timezone.utc) >= exp_dt:
+                            is_expired = True
+                    except Exception:
+                        pass
+
+    recommended = packages[:3]
 
     return templates.TemplateResponse("portal.html", {
         "request": request,
         "packages": packages,
+        "recommended": recommended,
         "client_mac": client_mac,
         "client_ip": client_ip,
         "gateway_url": gateway_url,
         "hid": hid,
-        "is_blocked": is_blocked
+        "is_blocked": is_blocked,
+        "is_expired": is_expired,
+        "helpline": HELPLINE_NUMBER
     })
 
 @app.post("/pay-demo")
@@ -77,7 +119,7 @@ async def process_demo_payment(
     if not pkg:
         raise HTTPException(status_code=404, detail="Package not found")
 
-    expires_at = datetime.now(timezone.utc) + timedelta(minutes=pkg["duration_minutes"])
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=int(pkg["duration_minutes"]))
     supabase.table("sessions").insert({
         "mac_address": client_mac,
         "ip_address": client_ip,
@@ -90,7 +132,7 @@ async def process_demo_payment(
     if gateway_url and hid:
         token_raw = f"{hid}{FAS_KEY}".encode("utf-8")
         tok = hashlib.sha256(token_raw).hexdigest()
-        session_sec = pkg["duration_minutes"] * 60
+        session_sec = int(pkg["duration_minutes"]) * 60
         auth_redirect = (
             f"{gateway_url}?tok={tok}"
             f"&sessionlength={session_sec}"
@@ -99,7 +141,13 @@ async def process_demo_payment(
         )
         return RedirectResponse(url=auth_redirect, status_code=303)
 
-    return HTMLResponse(f"<h2>পেমেন্ট সফল! ({pkg['name']})</h2>")
+    return HTMLResponse(f"""
+        <div style="font-family:sans-serif;text-align:center;padding:40px;">
+            <h2>পেমেন্ট সফল হয়েছে!</h2>
+            <p>প্যাকেজ: <b>{pkg['name']}</b></p>
+            <p>মেয়াদ শেষ হবে: {expires_at.strftime('%Y-%m-%d %H:%M UTC')}</p>
+        </div>
+    """)
 
 @app.get("/admin", response_class=HTMLResponse)
 async def admin_panel(request: Request, pwd: str = ""):

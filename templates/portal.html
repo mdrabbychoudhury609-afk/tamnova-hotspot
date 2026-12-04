@@ -3,49 +3,231 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tamnova Wi-Fi Hotspot</title>
+    <title>Tamnova Wi-Fi - ইন্টারনেট প্যাকেজ</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-900 text-white min-h-screen flex flex-col items-center justify-center p-4">
-    <div class="max-w-md w-full bg-slate-800 rounded-2xl shadow-xl p-6 border border-slate-700">
-        <div class="text-center mb-6">
-            <h1 class="text-2xl font-bold text-cyan-400">Tamnova Wi-Fi</h1>
-            <p class="text-xs text-slate-400 mt-1">MAC: {{ client_mac }} | IP: {{ client_ip }}</p>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+{% if is_expired %}
+    <!-- ৩ নং ছবি: প্যাকেজের মেয়াদ শেষ হলে এই পেজ দেখাবে -->
+    <div class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-900 p-4">
+        <div class="pt-4 pb-3 text-center text-white flex items-center justify-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-white text-indigo-950 font-extrabold flex items-center justify-center text-xs shadow">
+                TW
+            </div>
+            <span class="text-xl font-bold tracking-wide">Tamnova Wi-Fi</span>
+        </div>
+
+        <div class="max-w-md w-full mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden my-auto">
+            <div class="h-2 bg-gradient-to-r from-rose-500 via-orange-400 to-amber-400"></div>
+            <div class="p-6 text-center">
+                <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-rose-500 to-orange-400 flex items-center justify-center shadow-lg mb-5">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4l16 16" />
+                    </svg>
+                </div>
+
+                <h1 class="text-2xl font-extrabold text-slate-900 leading-snug">
+                    আপনার ওয়াইফাই এর রিচার্জ এর মেয়াদ শেষ
+                </h1>
+                <p class="text-sm text-slate-500 mt-2">
+                    বিল পরিশোধ করলেই ইন্টারনেট চালু হবে।
+                </p>
+
+                <p class="text-xs font-semibold text-slate-600 mt-6 mb-2">
+                    বিল দিতে নিচের বাটনে চাপুন
+                </p>
+
+                <form action="/portal" method="get">
+                    {% if request.query_params.get("fas") %}
+                    <input type="hidden" name="fas" value="{{ request.query_params.get('fas') }}">
+                    {% endif %}
+                    <input type="hidden" name="renew" value="1">
+                    <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-bold text-lg shadow-lg flex items-center justify-between transition">
+                        <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">💳</span>
+                        <span>বিল পে করুন</span>
+                        <span class="w-8 h-8 rounded-full bg-white text-emerald-700 flex items-center justify-center font-bold">→</span>
+                    </button>
+                </form>
+
+                <div class="flex flex-wrap justify-center gap-2 mt-4 text-xs font-bold">
+                    <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-700">বিকাশ</span>
+                    <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700">নগদ</span>
+                    <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700">রকেট</span>
+                    <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700">কার্ড</span>
+                </div>
+
+                <div class="border-t border-slate-100 mt-6 pt-5">
+                    <p class="text-xs text-slate-500 mb-2.5">প্রয়োজনে কল করুন</p>
+                    <a href="tel:{{ helpline }}" class="inline-flex items-center justify-center gap-3 w-full py-3 px-4 rounded-2xl border-2 border-indigo-200 hover:border-indigo-400 text-indigo-900 font-extrabold text-base transition">
+                        <span class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm">📞</span>
+                        <span>{{ helpline }}</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center text-xs text-slate-300 py-3">
+            Tamnova Wi-Fi দ্বারা পরিচালিত
+        </div>
+    </div>
+
+{% else %}
+    <!-- ১ ও ২ নং ছবি: মূল ক্যাপটিভ পোর্টাল (সব লেখা বাংলায়) -->
+    <div class="bg-slate-900 text-white px-4 py-3 shadow sticky top-0 z-20">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div>
+                <div class="text-base font-bold leading-tight">Tamnova Wi-Fi পোর্টাল</div>
+                <div class="text-xs text-slate-400">10.10.0.1</div>
+            </div>
+            <span class="text-xs bg-blue-600/30 text-blue-300 border border-blue-500/40 px-2.5 py-1 rounded-full">
+                হটস্পট
+            </span>
+        </div>
+    </div>
+
+    <div class="max-w-md mx-auto p-3.5 space-y-4 pb-8">
+        <!-- হিরো ব্যানার -->
+        <div class="rounded-2xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 text-white p-5 shadow-lg relative overflow-hidden">
+            <div class="relative z-10">
+                <h1 class="text-xl font-extrabold leading-tight">Tamnova নেটওয়ার্ক</h1>
+                <p class="text-2xl font-black text-amber-300 mt-0.5">প্যাকেজ সমূহ</p>
+                <p class="text-sm text-blue-100 mt-1.5">দ্রুত ইন্টারনেট প্যাকেজ নিন এখনই!</p>
+                <a href="#all-packages" class="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-full border border-white/80 text-sm font-semibold hover:bg-white hover:text-blue-700 transition">
+                    <span>প্যাকেজ দেখুন</span>
+                    <span>→</span>
+                </a>
+            </div>
+            <div class="mt-4 bg-white/15 backdrop-blur rounded-xl px-3.5 py-2.5 inline-flex items-center gap-2.5 border border-white/20">
+                <span class="text-xl">📶</span>
+                <div>
+                    <div class="text-xs font-bold text-white">Tamnova Wi-Fi</div>
+                    <div class="text-[11px] text-blue-100">তাৎক্ষণিক সংযোগ</div>
+                </div>
+            </div>
         </div>
 
         {% if is_blocked %}
-        <div class="bg-red-500/20 border border-red-500 text-red-300 p-4 rounded-xl text-center">
-            <p class="font-bold">আপনার ডিভাইসটি ব্লক করা হয়েছে!</p>
-            <p class="text-sm mt-1">বিস্তারিত জানতে অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
+        <div class="bg-red-50 border border-red-300 text-red-700 p-4 rounded-2xl text-center shadow">
+            <p class="font-bold text-base">আপনার ডিভাইসটি ব্লক করা হয়েছে!</p>
+            <p class="text-xs mt-1">বিস্তারিত জানতে নিচের হেল্পলাইন নম্বরে যোগাযোগ করুন।</p>
         </div>
         {% else %}
-        <form action="/pay-demo" method="post" class="space-y-4">
-            <input type="hidden" name="client_mac" value="{{ client_mac }}">
-            <input type="hidden" name="client_ip" value="{{ client_ip }}">
-            <input type="hidden" name="gateway_url" value="{{ gateway_url }}">
-            <input type="hidden" name="hid" value="{{ hid }}">
 
-            <p class="text-sm text-slate-300 font-medium">একটি ইন্টারনেট প্যাকেজ বেছে নিন:</p>
-            <div class="space-y-3">
-                {% for pkg in packages %}
-                <label class="flex items-center justify-between p-4 bg-slate-700/60 hover:bg-slate-700 rounded-xl cursor-pointer border border-slate-600">
-                    <div class="flex items-center gap-3">
-                        <input type="radio" name="package_id" value="{{ pkg.id }}" required class="w-4 h-4 text-cyan-500">
-                        <div>
-                            <div class="font-semibold text-white">{{ pkg.name }}</div>
-                            <div class="text-xs text-slate-400">মেয়াদ: {{ pkg.duration_minutes }} মিনিট</div>
-                        </div>
+        <!-- জনপ্রিয় / রিকমেন্ডেড প্যাকেজ কার্ড -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2 font-bold text-slate-800 text-sm">
+                    <span>🎁</span>
+                    <span>জনপ্রিয় প্যাকেজ</span>
+                </div>
+                <a href="#all-packages" class="text-xs font-semibold text-blue-600 hover:underline">
+                    সব প্যাকেজ &gt;
+                </a>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+                {% for pkg in recommended %}
+                <div class="relative rounded-2xl bg-gradient-to-b from-blue-600 to-blue-800 text-white p-3 text-center shadow flex flex-col justify-between {% if loop.index == 2 %}ring-2 ring-amber-300{% endif %}">
+                    {% if loop.index == 2 %}
+                    <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-fuchsia-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">
+                        ★ জনপ্রিয়
+                    </span>
+                    {% endif %}
+                    <div class="text-lg my-1">📶</div>
+                    <div>
+                        <div class="text-sm font-extrabold leading-tight">{{ pkg.validity_label }}</div>
+                        <div class="text-[11px] text-blue-100 mt-0.5 line-clamp-1">{{ pkg.name }}</div>
                     </div>
-                    <div class="text-lg font-bold text-cyan-400">৳{{ pkg.price }}</div>
-                </label>
+                    <div class="mt-2.5 bg-amber-300 text-slate-900 font-extrabold text-xs py-1 px-2 rounded-full">
+                        মূল্য: ৳{{ pkg.price }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- সব অনলাইন প্যাকেজ তালিকা ও কেনার ফর্ম -->
+        <div id="all-packages" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex items-center gap-2 font-bold text-slate-800 text-sm mb-3">
+                <span>📦</span>
+                <span>অনলাইন প্যাকেজসমূহ</span>
+            </div>
+
+            <div class="grid grid-cols-12 text-xs font-bold text-slate-500 pb-2 border-b border-slate-100 px-1">
+                <div class="col-span-3">মূল্য</div>
+                <div class="col-span-3">ডাটা</div>
+                <div class="col-span-3">মেয়াদ</div>
+                <div class="col-span-3 text-right">কিনুন</div>
+            </div>
+
+            <div class="divide-y divide-slate-100 mt-1">
+                {% for pkg in packages %}
+                <form action="/pay-demo" method="post" class="grid grid-cols-12 items-center py-3 px-1 gap-1 text-sm">
+                    <input type="hidden" name="package_id" value="{{ pkg.id }}">
+                    <input type="hidden" name="client_mac" value="{{ client_mac }}">
+                    <input type="hidden" name="client_ip" value="{{ client_ip }}">
+                    <input type="hidden" name="gateway_url" value="{{ gateway_url }}">
+                    <input type="hidden" name="hid" value="{{ hid }}">
+
+                    <div class="col-span-3 font-extrabold text-slate-900">৳{{ pkg.price }}</div>
+                    <div class="col-span-3 text-xs text-slate-600">{{ pkg.data_label }}</div>
+                    <div class="col-span-3 text-xs font-semibold text-slate-700">{{ pkg.validity_label }}</div>
+                    <div class="col-span-3 text-right">
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">
+                            কিনুন
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <p class="text-center text-xs text-slate-400 py-6">কোনো প্যাকেজ পাওয়া যায়নি। অ্যাডমিন প্যানেল থেকে প্যাকেজ যোগ করুন।</p>
                 {% endfor %}
             </div>
 
-            <button type="submit" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 rounded-xl font-bold text-white shadow-lg transition">
-                পেমেন্ট করুন (Auto Demo Pay)
-            </button>
-        </form>
+            <!-- আপনার MAC অ্যাড্রেস কপি বক্স -->
+            <div class="mt-5 pt-4 border-t border-slate-100">
+                <label class="block text-xs font-semibold text-slate-600 mb-1.5">আপনার MAC অ্যাড্রেস:</label>
+                <div class="flex items-center gap-2">
+                    <input id="macInput" type="text" readonly value="{{ client_mac }}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono text-slate-700">
+                    <button type="button" onclick="copyMac()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 transition">
+                        কপি
+                    </button>
+                </div>
+                <p id="copyMsg" class="text-[11px] text-emerald-600 mt-1 hidden">MAC অ্যাড্রেস কপি হয়েছে!</p>
+            </div>
+        </div>
         {% endif %}
+
+        <!-- হেল্পলাইন বক্স -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+                📞
+            </div>
+            <div>
+                <div class="text-sm font-extrabold text-slate-900">হেল্পলাইন: {{ helpline }}</div>
+                <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                    আপনার যেকোনো সমস্যা বা সহায়তার প্রয়োজন হলে অনুগ্রহ করে যোগাযোগ করুন।
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center text-xs text-slate-400 pt-1">
+            © ২০২৬ Tamnova Wi-Fi | সর্বস্বত্ব সংরক্ষিত
+        </div>
     </div>
+{% endif %}
+
+<script>
+function copyMac() {
+    const input = document.getElementById("macInput");
+    if (!input) return;
+    navigator.clipboard.writeText(input.value).then(() => {
+        const msg = document.getElementById("copyMsg");
+        msg.classList.remove("hidden");
+        setTimeout(() => msg.classList.add("hidden"), 2000);
+    });
+}
+</script>
 </body>
 </html>
