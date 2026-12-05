@@ -177,20 +177,31 @@ async def admin_panel(request: Request, pwd: str = ""):
 async def add_package(
     pwd: str = Form(...),
     name: str = Form(...),
-    price: float = Form(...),
-    duration_minutes: int = Form(...),
-    download_kbps: int = Form(0),
-    upload_kbps: int = Form(0)
+    price: str = Form(...),
+    duration_days: str = Form(...),
+    speed_mbps: str = Form("0")
 ):
     if pwd != ADMIN_PASSWORD:
         raise HTTPException(status_code=403)
-    supabase.table("packages").insert({
-        "name": name,
-        "price": price,
-        "duration_minutes": duration_minutes,
-        "download_kbps": download_kbps,
-        "upload_kbps": upload_kbps
-    }).execute()
+    if not supabase:
+        raise HTTPException(status_code=500, detail="Supabase is not connected")
+    try:
+        clean_price = float(price.strip())
+        days_val = float(duration_days.strip())
+        duration_minutes = max(1, int(round(days_val * 1440)))
+        mbps_val = float(speed_mbps.strip()) if speed_mbps.strip() else 0.0
+        download_kbps = int(round(mbps_val * 1024)) if mbps_val > 0 else 0
+        upload_kbps = download_kbps
+        supabase.table("packages").insert({
+            "name": name.strip(),
+            "price": clean_price,
+            "duration_minutes": duration_minutes,
+            "download_kbps": download_kbps,
+            "upload_kbps": upload_kbps,
+            "is_active": True
+        }).execute()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Add package error: {str(e)}")
     return RedirectResponse(url=f"/admin?pwd={pwd}", status_code=303)
 
 @app.post("/admin/delete-package")

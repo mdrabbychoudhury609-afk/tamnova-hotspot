@@ -25,13 +25,13 @@
                 <input type="text" name="name" placeholder="প্যাকেজের নাম" required class="border p-2 rounded md:col-span-2">
                 <input type="number" name="price" placeholder="দাম (৳)" required class="border p-2 rounded">
                 <input type="number" name="duration_minutes" placeholder="সময় (মিনিট)" required class="border p-2 rounded">
-                <input type="number" name="download_kbps" placeholder="ডাউনলোড Kbps (0=Unl)" class="border p-2 rounded">
+                <input type="number" step="any" name="speed_mbps" placeholder="স্পিড Mbps (0=Unl)" class="border p-2 rounded">
                 <button type="submit" class="bg-blue-600 text-white font-bold py-2 px-4 rounded hover:bg-blue-700">যোগ করুন</button>
             </form>
 
             <div class="mt-4 overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm">
-                    <thead><tr class="border-b bg-gray-50"><th class="p-2">প্যাকেজ</th><th class="p-2">দাম</th><th class="p-2">মেয়াদ</th><th class="p-2">স্পিড (Kbps)</th><th class="p-2">অ্যাকশন</th></tr></thead>
+                    <thead><tr class="border-b bg-gray-50"><th class="p-2">প্যাকেজ</th><th class="p-2">দাম</th><th class="p-2">মেয়াদ</th><th class="p-2">স্পিড (Mbps)</th><th class="p-2">অ্যাকশন</th></tr></thead>
                     <tbody>
                         {% for p in packages %}
                         <tr class="border-b">
