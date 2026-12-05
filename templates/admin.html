@@ -24,7 +24,7 @@
                 <input type="hidden" name="pwd" value="{{ pwd }}">
                 <input type="text" name="name" placeholder="প্যাকেজের নাম" required class="border p-2 rounded md:col-span-2">
                 <input type="number" name="price" placeholder="দাম (৳)" required class="border p-2 rounded">
-                <input type="number" name="duration_minutes" placeholder="সময় (মিনিট)" required class="border p-2 rounded">
+                <input type="number" step="any" name="duration_days" placeholder="সময় (মিনিট)" required class="border p-2 rounded">
                 <input type="number" step="any" name="speed_mbps" placeholder="স্পিড Mbps (0=Unl)" class="border p-2 rounded">
                 <button type="submit" class="bg-blue-600 text-white font-bold py-2 px-4 rounded hover:bg-blue-700">যোগ করুন</button>
             </form>
