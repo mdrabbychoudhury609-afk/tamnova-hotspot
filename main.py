@@ -43,12 +43,20 @@ async def captive_portal(request: Request, fas: str = "", iv: str = "", renew: i
 
     if fas:
         try:
-            decoded_params = base64.b64decode(fas).decode("utf-8")
-            parsed = dict(urllib.parse.parse_qsl(decoded_params))
+            fas_clean = fas.replace(" ", "+")
+            fas_clean += "=" * (-len(fas_clean) % 4)
+            decoded_params = base64.b64decode(fas_clean).decode("utf-8")
+            parsed = {}
+            for part in decoded_params.split(", "):
+                if "=" in part:
+                    k, v = part.split("=", 1)
+                    parsed[k.strip()] = urllib.parse.unquote(v.strip())
             client_mac = parsed.get("clientmac", client_mac)
             client_ip = parsed.get("clientip", client_ip)
-            gateway_url = parsed.get("gatewayurl", "")
+            gw_addr = parsed.get("gatewayaddress", "")
+            gateway_url = f"http://{gw_addr}/opennds_auth/" if gw_addr else ""
             hid = parsed.get("hid", "")
+            print("FAS PARSED:", client_mac, client_ip, gateway_url, flush=True)
         except Exception:
             pass
 
