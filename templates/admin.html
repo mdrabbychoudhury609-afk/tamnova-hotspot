@@ -37,8 +37,8 @@
                         <tr class="border-b">
                             <td class="p-2 font-medium">{{ p.name }}</td>
                             <td class="p-2">৳{{ p.price }}</td>
-                            <td class="p-2">{{ p.duration_minutes }} মি.</td>
-                            <td class="p-2">{{ p.download_kbps if p.download_kbps > 0 else 'Unlimited' }}</td>
+                            <td class="p-2">{{ (p.duration_minutes / 1440) | round(2) }} দিন</td>
+                            <td class="p-2">{{ ((p.download_kbps / 1024) | round(1) ~ ' Mbps') if p.download_kbps > 0 else 'Unlimited' }}</td>
                             <td class="p-2">
                                 <form action="/admin/delete-package" method="post" class="inline">
                                     <input type="hidden" name="pwd" value="{{ pwd }}">
