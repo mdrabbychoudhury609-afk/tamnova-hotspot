@@ -4,204 +4,386 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tamnova Wi-Fi - ইন্টারনেট প্যাকেজ</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+            background: #eef2ff;
+            color: #0f172a;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* Expired Screen */
+        .expired-wrap {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(180deg, #1e1b4b 0%, #3b0764 55%, #0f172a 100%);
+            padding: 18px;
+        }
+        .brand-top {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #ffffff;
+            padding: 8px 0 14px;
+        }
+        .brand-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #1e1b4b;
+            font-weight: 800;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .brand-title { font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+
+        .card {
+            max-width: 460px;
+            width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 14px 35px rgba(15, 23, 42, 0.14);
+        }
+        .top-bar-accent {
+            height: 7px;
+            background: linear-gradient(90deg, #f43f5e, #fb923c, #facc15);
+        }
+        .card-body { padding: 22px; text-align: center; }
+
+        .warn-circle {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 14px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #f43f5e, #fb923c);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(244, 63, 94, 0.3);
+        }
+        .expired-title { font-size: 21px; font-weight: 800; color: #0f172a; }
+        .expired-sub { font-size: 14px; color: #64748b; margin-top: 6px; }
+
+        .btn-renew {
+            width: 100%;
+            margin-top: 18px;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #059669, #0d9488);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 18px rgba(13, 148, 136, 0.25);
+        }
+
+        .help-box {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .help-label { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+        .help-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 14px;
+            border: 2px solid #c7d2fe;
+            color: #1e1b4b;
+            font-weight: 800;
+            font-size: 15px;
+            text-decoration: none;
+            background: #f8fafc;
+        }
+
+        /* Main Portal */
+        .portal-wrap {
+            max-width: 540px;
+            margin: 0 auto;
+            padding: 14px 12px 28px;
+        }
+        .hero {
+            background: linear-gradient(135deg, #1d4ed8 0%, #312e81 100%);
+            color: #ffffff;
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 10px 25px rgba(29, 78, 216, 0.22);
+        }
+        .hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .hero-badge {
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(255,255,255,0.18);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .hero h1 { font-size: 22px; font-weight: 800; margin-top: 10px; }
+        .hero p { font-size: 13px; color: #dbeafe; margin-top: 4px; }
+        .meta-pill {
+            margin-top: 12px;
+            font-size: 11px;
+            background: rgba(15, 23, 42, 0.35);
+            padding: 7px 11px;
+            border-radius: 10px;
+            color: #e2e8f0;
+            word-break: break-all;
+        }
+
+        .blocked-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 18px;
+            border-radius: 18px;
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .section-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 15px;
+            margin-bottom: 14px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+        }
+        .section-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .rec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+        }
+        .rec-card {
+            position: relative;
+            background: linear-gradient(160deg, #2563eb, #1e40af);
+            color: #ffffff;
+            border-radius: 15px;
+            padding: 12px 10px;
+            text-align: center;
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
+        }
+        .rec-card.popular {
+            border: 2px solid #fde047;
+        }
+        .pop-tag {
+            display: inline-block;
+            background: #facc15;
+            color: #0f172a;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 5px;
+        }
+        .rec-val { font-size: 14px; font-weight: 800; }
+        .rec-name { font-size: 11px; color: #dbeafe; margin-top: 2px; }
+        .rec-price {
+            margin-top: 8px;
+            background: rgba(255,255,255,0.16);
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .pkg-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 11px 6px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .pkg-row:last-child { border-bottom: none; }
+        .pkg-info { flex: 1; min-width: 0; }
+        .pkg-price { font-size: 15px; font-weight: 800; color: #0f172a; }
+        .pkg-sub { font-size: 12px; color: #475569; margin-top: 2px; }
+        .btn-buy {
+            background: #4f46e5;
+            color: #ffffff;
+            border: none;
+            border-radius: 11px;
+            padding: 9px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+        }
+        .btn-buy:hover { background: #4338ca; }
+
+        .empty-msg {
+            text-align: center;
+            padding: 16px 10px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .footer-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 14px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+            font-size: 12px;
+            color: #475569;
+        }
+        .footer-help { font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+        .footer-copy { margin-top: 8px; font-size: 11px; color: #94a3b8; }
+    </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body>
 
 {% if is_expired %}
-    <!-- প্যাকেজের মেয়াদ শেষ হলে এই পেজ দেখাবে -->
-    <div class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-900 p-4">
-        <div class="pt-4 pb-3 text-center text-white flex items-center justify-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-white text-indigo-950 font-extrabold flex items-center justify-center text-xs shadow">
-                TW
-            </div>
-            <span class="text-xl font-bold tracking-wide">Tamnova Wi-Fi</span>
+    <div class="expired-wrap">
+        <div class="brand-top">
+            <div class="brand-badge">TW</div>
+            <span class="brand-title">Tamnova Wi-Fi</span>
         </div>
 
-        <div class="max-w-md w-full mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden my-auto">
-            <div class="h-2 bg-gradient-to-r from-rose-500 via-orange-400 to-amber-400"></div>
-            <div class="p-6 text-center">
-                <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-rose-500 to-orange-400 flex items-center justify-center shadow-lg mb-5">
-                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4l16 16" />
-                    </svg>
-                </div>
-
-                <h1 class="text-2xl font-extrabold text-slate-900 leading-snug">
-                    আপনার ওয়াইফাই এর রিচার্জ এর মেয়াদ শেষ
-                </h1>
-                <p class="text-sm text-slate-500 mt-2">
-                    বিল পরিশোধ করলেই ইন্টারনেট চালু হবে।
-                </p>
-
-                <p class="text-xs font-semibold text-slate-600 mt-6 mb-2">
-                    বিল দিতে নিচের বাটনে চাপুন
-                </p>
+        <div class="card">
+            <div class="top-bar-accent"></div>
+            <div class="card-body">
+                <div class="warn-circle">!</div>
+                <h1 class="expired-title">আপনার ওয়াইফাই এর রিচার্জ এর মেয়াদ শেষ</h1>
+                <p class="expired-sub">বিল পরিশোধ করলেই ইন্টারনেট চালু হবে।</p>
 
                 <form action="/portal" method="get">
                     {% if request.query_params.get("fas") %}
                     <input type="hidden" name="fas" value="{{ request.query_params.get('fas') }}">
                     {% endif %}
                     <input type="hidden" name="renew" value="1">
-                    <button type="submit" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white font-bold text-lg shadow-lg flex items-center justify-between transition">
-                        <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">💳</span>
-                        <span>বিল পে করুন</span>
-                        <span class="w-8 h-8 rounded-full bg-white text-emerald-700 flex items-center justify-center font-bold">→</span>
+                    <button type="submit" class="btn-renew">
+                        <span>প্যাকেজ দেখুন ও রিনিউ করুন</span>
+                        <span>→</span>
                     </button>
                 </form>
 
-                <div class="flex flex-wrap justify-center gap-2 mt-4 text-xs font-bold">
-                    <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-700">বিকাশ</span>
-                    <span class="px-3 py-1 rounded-full bg-orange-100 text-orange-700">নগদ</span>
-                    <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700">রকেট</span>
-                    <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700">কার্ড</span>
-                </div>
-
-                <div class="border-t border-slate-100 mt-6 pt-5">
-                    <p class="text-xs text-slate-500 mb-2.5">প্রয়োজনে কল করুন</p>
-                    <a href="tel:{{ helpline }}" class="inline-flex items-center justify-center gap-3 w-full py-3 px-4 rounded-2xl border-2 border-indigo-200 hover:border-indigo-400 text-indigo-900 font-extrabold text-base transition">
-                        <span class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm">📞</span>
+                <div class="help-box">
+                    <div class="help-label">সহায়তার জন্য কল করুন</div>
+                    <a href="tel:{{ helpline }}" class="help-link">
+                        <span>📞</span>
                         <span>{{ helpline }}</span>
                     </a>
                 </div>
             </div>
         </div>
 
-        <div class="text-center text-xs text-slate-300 py-3">
-            Tamnova Wi-Fi দ্বারা পরিচালিত
+        <div class="brand-top" style="font-size: 12px; opacity: 0.75;">
+            © ২০২৬ Tamnova Wi-Fi
         </div>
     </div>
 
 {% else %}
-    <!-- মূল ক্যাপটিভ পোর্টাল (সব লেখা বাংলায়) -->
-    <div class="bg-slate-900 text-white px-4 py-3 shadow sticky top-0 z-20">
-        <div class="max-w-md mx-auto flex items-center justify-between">
-            <div>
-                <div class="text-base font-bold leading-tight">Tamnova Wi-Fi পোর্টাল</div>
-                <div class="text-xs text-slate-400">10.10.0.1</div>
+    <div class="portal-wrap">
+        <div class="hero">
+            <div class="hero-top">
+                <span class="hero-badge">Tamnova Wi-Fi পোর্টাল</span>
+                <span class="hero-badge">হটস্পট</span>
             </div>
-            <span class="text-xs bg-blue-600/30 text-blue-300 border border-blue-500/40 px-2.5 py-1 rounded-full">
-                হটস্পট
-            </span>
-        </div>
-    </div>
-
-    <div class="max-w-md mx-auto p-3.5 space-y-4 pb-8">
-        <!-- হিরো ব্যানার -->
-        <div class="rounded-2xl bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 text-white p-5 shadow-lg relative overflow-hidden">
-            <div class="relative z-10">
-                <h1 class="text-xl font-extrabold leading-tight">Tamnova নেটওয়ার্ক</h1>
-                <p class="text-2xl font-black text-amber-300 mt-0.5">প্যাকেজ সমূহ</p>
-                <p class="text-sm text-blue-100 mt-1.5">দ্রুত ইন্টারনেট প্যাকেজ নিন এখনই!</p>
-                <a href="#all-packages" class="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-full border border-white/80 text-sm font-semibold hover:bg-white hover:text-blue-700 transition">
-                    <span>প্যাকেজ দেখুন</span>
-                    <span>→</span>
-                </a>
+            <h1>Tamnova নেটওয়ার্ক</h1>
+            <p>দ্রুত ইন্টারনেট প্যাকেজ নিন এখনই!</p>
+            {% if client_mac or client_ip %}
+            <div class="meta-pill">
+                {% if client_ip %}IP: {{ client_ip }}{% endif %}
+                {% if client_mac %} • MAC: {{ client_mac }}{% endif %}
             </div>
-            <div class="mt-4 bg-white/15 backdrop-blur rounded-xl px-3.5 py-2.5 inline-flex items-center gap-2.5 border border-white/20">
-                <span class="text-xl">📶</span>
-                <div>
-                    <div class="text-xs font-bold text-white">Tamnova Wi-Fi</div>
-                    <div class="text-[11px] text-blue-100">তাৎক্ষণিক সংযোগ</div>
-                </div>
-            </div>
+            {% endif %}
         </div>
 
         {% if is_blocked %}
-        <div class="bg-red-50 border border-red-300 text-red-700 p-4 rounded-2xl text-center shadow">
-            <p class="font-bold text-base">আপনার ডিভাইসটি ব্লক করা হয়েছে!</p>
-            <p class="text-xs mt-1">বিস্তারিত জানতে নিচের হেল্পলাইন নম্বরে যোগাযোগ করুন।</p>
-        </div>
+            <div class="blocked-box">
+                আপনার ডিভাইসটি সাময়িকভাবে ব্লক করা হয়েছে। বিস্তারিত জানতে হেল্পলাইনে যোগাযোগ করুন।
+            </div>
         {% else %}
-
-        <!-- জনপ্রিয় / রিকমেন্ডেড প্যাকেজ কার্ড -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2 font-bold text-slate-800 text-sm">
-                    <span>🎁</span>
-                    <span>জনপ্রিয় প্যাকেজ</span>
+            {% if recommended %}
+            <div class="section-card">
+                <div class="section-title">
+                    <span>🔥 জনপ্রিয় প্যাকেজ</span>
                 </div>
-                <a href="#all-packages" class="text-xs font-semibold text-blue-600 hover:underline">
-                    সব প্যাকেজ &gt;
-                </a>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2.5">
-                {% for pkg in recommended %}
-                <div class="relative rounded-2xl bg-gradient-to-b from-blue-600 to-blue-800 text-white p-3 text-center shadow flex flex-col justify-between {% if loop.index == 2 %}ring-2 ring-amber-300{% endif %}">
-                    {% if loop.index == 2 %}
-                    <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-fuchsia-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">
-                        ★ জনপ্রিয়
-                    </span>
-                    {% endif %}
-                    <div class="text-lg my-1">📶</div>
-                    <div>
-                        <div class="text-sm font-extrabold leading-tight">{{ pkg.validity_label }}</div>
-                        <div class="text-[11px] text-blue-100 mt-0.5 line-clamp-1">{{ pkg.name }}</div>
+                <div class="rec-grid">
+                    {% for pkg in recommended %}
+                    <div class="rec-card {% if loop.index == 2 %}popular{% endif %}">
+                        {% if loop.index == 2 %}
+                        <div class="pop-tag">সেরা পছন্দ</div>
+                        {% endif %}
+                        <div class="rec-val">{{ pkg.validity_label }}</div>
+                        <div class="rec-name">{{ pkg.name }}</div>
+                        <div class="rec-price">মূল্য: ৳{{ pkg.price }}</div>
                     </div>
-                    <div class="mt-2.5 bg-amber-300 text-slate-900 font-extrabold text-xs py-1 px-2 rounded-full">
-                        মূল্য: ৳{{ pkg.price }}
-                    </div>
+                    {% endfor %}
                 </div>
-                {% endfor %}
             </div>
-        </div>
+            {% endif %}
 
-        <!-- সব অনলাইন প্যাকেজ তালিকা ও কেনার ফর্ম -->
-        <div id="all-packages" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-            <div class="flex items-center gap-2 font-bold text-slate-800 text-sm mb-3">
-                <span>📦</span>
-                <span>অনলাইন প্যাকেজসমূহ</span>
-            </div>
+            <div class="section-card">
+                <div class="section-title">
+                    <span>📦 অনলাইন প্যাকেজসমূহ</span>
+                </div>
 
-            <div class="grid grid-cols-12 text-xs font-bold text-slate-500 pb-2 border-b border-slate-100 px-1">
-                <div class="col-span-3">মূল্য</div>
-                <div class="col-span-3">ডাটা</div>
-                <div class="col-span-3">মেয়াদ</div>
-                <div class="col-span-3 text-right">কিনুন</div>
-            </div>
-
-            <div class="divide-y divide-slate-100 mt-1">
                 {% for pkg in packages %}
-                <form action="/pay-demo" method="post" class="grid grid-cols-12 items-center py-3 px-1 gap-1 text-sm">
+                <form action="/pay-demo" method="post" class="pkg-row">
                     <input type="hidden" name="package_id" value="{{ pkg.id }}">
                     <input type="hidden" name="client_mac" value="{{ client_mac }}">
                     <input type="hidden" name="client_ip" value="{{ client_ip }}">
                     <input type="hidden" name="gateway_url" value="{{ gateway_url }}">
                     <input type="hidden" name="hid" value="{{ hid }}">
 
-                    <div class="col-span-3 font-extrabold text-slate-900">৳{{ pkg.price }}</div>
-                    <div class="col-span-3 text-xs text-slate-600">{{ pkg.data_label }}</div>
-                    <div class="col-span-3 text-xs font-semibold text-slate-700">{{ pkg.validity_label }}</div>
-                    <div class="col-span-3 text-right">
-                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">
-                            কিনুন
-                        </button>
+                    <div class="pkg-info">
+                        <div class="pkg-price">৳{{ pkg.price }} <span style="font-size:12px;font-weight:600;color:#334155;">• {{ pkg.name }}</span></div>
+                        <div class="pkg-sub">ডাটা: {{ pkg.data_label }} • মেয়াদ: {{ pkg.validity_label }}</div>
                     </div>
+
+                    <button type="submit" class="btn-buy">কিনুন</button>
                 </form>
                 {% else %}
-                <p class="text-center text-xs text-slate-400 py-6">কোনো প্যাকেজ পাওয়া যায়নি। অ্যাডমিন প্যানেল থেকে প্যাকেজ যোগ করুন।</p>
+                <div class="empty-msg">
+                    কোনো প্যাকেজ পাওয়া যায়নি। অ্যাডমিন প্যানেল থেকে প্যাকেজ যোগ করুন।
+                </div>
                 {% endfor %}
             </div>
-        </div>
         {% endif %}
 
-        <!-- হেল্পলাইন বক্স -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
-                📞
-            </div>
-            <div>
-                <div class="text-sm font-extrabold text-slate-900">হেল্পলাইন: {{ helpline }}</div>
-                <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                    আপনার যেকোনো সমস্যা বা সহায়তার প্রয়োজন হলে অনুগ্রহ করে যোগাযোগ করুন।
-                </div>
-            </div>
-        </div>
-
-        <div class="text-center text-xs text-slate-400 pt-1">
-            © ২০২৬ Tamnova Wi-Fi | সর্বস্বত্ব সংরক্ষিত
+        <div class="footer-card">
+            <div class="footer-help">হেল্পলাইন: {{ helpline }}</div>
+            <div>আপনার যেকোনো সমস্যা বা সহায়তার প্রয়োজন হলে অনুগ্রহ করে যোগাযোগ করুন।</div>
+            <div class="footer-copy">© ২০২৬ Tamnova Wi-Fi | সর্বস্বত্ব সংরক্ষিত</div>
         </div>
     </div>
 {% endif %}
