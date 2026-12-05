@@ -35,6 +35,7 @@ async def health_check():
 @app.get("/", response_class=HTMLResponse)
 @app.get("/portal", response_class=HTMLResponse)
 async def captive_portal(request: Request, fas: str = "", iv: str = "", renew: int = 0):
+    print("FAS QUERY:", dict(request.query_params), flush=True)
     client_mac = "Unknown"
     client_ip = request.client.host if request.client else "Unknown"
     gateway_url = ""
