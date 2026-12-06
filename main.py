@@ -238,29 +238,293 @@ async def vouchers_page(pwd: str = ""):
         raise HTTPException(status_code=403)
     pk = supabase.table("packages").select("*").order("price").execute().data or []
     names = {p["id"]: p["name"] for p in pk}
-    opts = "".join(f"<option value='{p['id']}'>{h(p['name'])} - ৳{p['price']}</option>" for p in pk)
-    rows = supabase.table("vouchers").select("*").order("id", desc=True).limit(200).execute().data or []
-    unused = [r for r in rows if r["status"] == "unused"]
-    tr = "".join(
-        f"<tr><td>{r['code']}</td><td>{h(str(names.get(r['package_id'], r['package_id'])))}</td>"
-        f"<td>{r['status']}</td><td>{(r.get('used_at') or '')[:16]}</td></tr>"
-        for r in rows
+    opts = "".join(
+        f"<option value='{p['id']}'>{h(str(p['name']))} - ৳{h(str(p['price']))}</option>"
+        for p in pk
     )
-    return HTMLResponse(f"""
-        <meta name="viewport" content="width=device-width,initial-scale=1">
-        <body style="font-family:sans-serif;max-width:640px;margin:20px auto;padding:0 12px">
-        <h3>ভাউচার কোড</h3>
-        <form method="post" action="/admin/gen-vouchers">
-            <input type="hidden" name="pwd" value="{h(pwd)}">
-            <select name="package_id">{opts}</select>
-            <input type="number" name="count" value="10" min="1" max="200" style="width:70px">
-            <button>তৈরি করুন</button>
-        </form>
-        <p>অব্যবহৃত: {len(unused)} টি (সর্বশেষ ২০০টির মধ্যে)</p>
-        <table border="1" cellpadding="6" style="border-collapse:collapse;width:100%">
-        <tr><th>কোড</th><th>প্যাকেজ</th><th>অবস্থা</th><th>ব্যবহারের সময়</th></tr>{tr}
-        </table></body>
-    """)
+    rows = supabase.table("vouchers").select("*").order("id", desc=True).limit(200).execute().data or []
+    unused = [r for r in rows if r.get("status") == "unused"]
+
+    tr_items = []
+    for r in rows:
+        code_val = h(str(r.get("code", "")))
+        pkg_val = h(str(names.get(r.get("package_id"), r.get("package_id", ""))))
+        st_raw = str(r.get("status") or "").strip()
+        st_html = h(st_raw)
+        badge_cls = "badge-unused" if st_raw.lower() == "unused" else "badge-used"
+        used_at_val = h(str(r.get("used_at") or "")[:16].replace("T", " "))
+        tr_items.append(
+            f"<tr>"
+            f"<td><button type='button' class='code-btn' data-code='{code_val}' onclick='copyCode(this.dataset.code)' title='কপি করতে ট্যাপ করুন'>{code_val}</button></td>"
+            f"<td class='pkg-cell'>{pkg_val}</td>"
+            f"<td><span class='badge {badge_cls}'>{st_html}</span></td>"
+            f"<td class='time-cell'>{used_at_val}</td>"
+            f"</tr>"
+        )
+
+    tr = "".join(tr_items) if tr_items else (
+        "<tr><td colspan='4' style='text-align:center;color:#64748b;padding:24px;'>"
+        "কোনো ভাউচার পাওয়া যায়নি</td></tr>"
+    )
+    safe_pwd = h(pwd)
+    total_shown = len(rows)
+    unused_shown = len(unused)
+
+    return HTMLResponse(f"""<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ভাউচার কোড — Tamnova Hotspot</title>
+  <style>
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    body {{
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #ecfeff 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      padding: 16px;
+    }}
+    .wrap {{
+      max-width: 900px;
+      margin: 0 auto;
+    }}
+    .hero {{
+      background: linear-gradient(120deg, #4f46e5 0%, #7c3aed 55%, #0891b2 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 12px 28px -8px rgba(79, 70, 229, 0.35);
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }}
+    .hero h2 {{
+      font-size: clamp(1.25rem, 3.5vw, 1.65rem);
+      font-weight: 700;
+    }}
+    .hero p {{
+      font-size: 0.88rem;
+      opacity: 0.92;
+      margin-top: 4px;
+    }}
+    .pill {{
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }}
+    .card {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.08);
+      margin-bottom: 16px;
+    }}
+    .gen-form {{
+      display: grid;
+      grid-template-columns: 1fr 105px auto;
+      gap: 10px;
+      align-items: center;
+    }}
+    .gen-form select,
+    .gen-form input[type="number"] {{
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 0.95rem;
+      outline: none;
+    }}
+    .gen-form select:focus,
+    .gen-form input[type="number"]:focus {{
+      border-color: #4f46e5;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }}
+    .btn-gen {{
+      padding: 11px 18px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45);
+    }}
+    .btn-gen:hover {{
+      filter: brightness(1.06);
+    }}
+    .table-box {{
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }}
+    table {{
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+      background: #ffffff;
+    }}
+    th {{
+      background: linear-gradient(90deg, #eef2ff, #ecfeff);
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 2px solid #e2e8f0;
+    }}
+    td {{
+      padding: 11px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }}
+    tr:last-child td {{
+      border-bottom: none;
+    }}
+    tr:hover {{
+      background: #f8fafc;
+    }}
+    .code-btn {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #3730a3;
+      background: #eef2ff;
+      border: 1px dashed #818cf8;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }}
+    .code-btn:hover {{
+      background: #e0e7ff;
+      border-style: solid;
+    }}
+    .pkg-cell {{
+      font-weight: 500;
+      color: #1e293b;
+    }}
+    .badge {{
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }}
+    .badge-unused {{
+      background: #dcfce7;
+      color: #15803d;
+    }}
+    .badge-used {{
+      background: #f1f5f9;
+      color: #475569;
+    }}
+    .time-cell {{
+      color: #64748b;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }}
+    .toast {{
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }}
+    .toast.show {{
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }}
+    @media (max-width: 640px) {{
+      body {{ padding: 12px; }}
+      .hero {{ padding: 16px; border-radius: 14px; }}
+      .card {{ padding: 14px; border-radius: 14px; }}
+      .gen-form {{ grid-template-columns: 1fr; }}
+      .btn-gen {{ width: 100%; padding: 12px; }}
+    }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h2>ভাউচার কোড</h2>
+        <p>প্যাকেজ নির্বাচন করে নতুন ভাউচার বানান এবং কোডে ট্যাপ করে কপি করুন</p>
+      </div>
+      <div class="pill">অব্যবহৃত: {unused_shown} টি (সর্বশেষ {total_shown}টির মধ্যে)</div>
+    </div>
+
+    <div class="card">
+      <form class="gen-form" method="post" action="/admin/gen-vouchers">
+        <input type="hidden" name="pwd" value="{safe_pwd}">
+        <select name="package_id">{opts}</select>
+        <input type="number" name="count" value="10" min="1" max="200">
+        <button type="submit" class="btn-gen">তৈরি করুন</button>
+      </form>
+    </div>
+
+    <div class="card" style="padding: 12px;">
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr><th>কোড</th><th>প্যাকেজ</th><th>অবস্থা</th><th>ব্যবহারের সময়</th></tr>
+          </thead>
+          <tbody>{tr}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">ভাউচার কোড কপি হয়েছে!</div>
+
+  <script>
+    function copyCode(code) {{
+      if (navigator.clipboard && navigator.clipboard.writeText) {{
+        navigator.clipboard.writeText(code).then(showToast).catch(() => fallbackCopy(code));
+      }} else {{
+        fallbackCopy(code);
+      }}
+    }}
+    function fallbackCopy(code) {{
+      const el = document.createElement("textarea");
+      el.value = code;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
+      showToast();
+    }}
+    function showToast() {{
+      const t = document.getElementById("toast");
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1500);
+    }}
+  </script>
+</body>
+</html>""")
 
 
 @app.post("/admin/gen-vouchers")
