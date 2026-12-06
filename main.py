@@ -92,8 +92,36 @@ async def captive_portal(request: Request, fas: str = "", iv: str = "", renew: i
                         exp_dt = datetime.fromisoformat(exp_str)
                         if exp_dt.tzinfo is None:
                             exp_dt = exp_dt.replace(tzinfo=timezone.utc)
-                        if datetime.now(timezone.utc) >= exp_dt:
+                        now_utc = datetime.now(timezone.utc)
+                        if now_utc >= exp_dt:
                             is_expired = True
+                        elif gateway_url and hid and latest.get("status") == "active":
+                            rem_seconds = (exp_dt - now_utc).total_seconds()
+                            rem_min = max(1, int(rem_seconds // 60))
+                            ul_kbps = 0
+                            dl_kbps = 0
+                            pkg_name = latest.get("package_name")
+                            for p in raw_packages:
+                                if p.get("name") == pkg_name:
+                                    ul_kbps = int(p.get("upload_kbps") or 0)
+                                    dl_kbps = int(p.get("download_kbps") or 0)
+                                    break
+                            clean_hid = hid.strip()
+                            gw = gateway_url.strip()
+                            if not gw.startswith("http"):
+                                gw = f"http://{gw}"
+                            gw = gw.rstrip("/")
+                            if not gw.endswith("/opennds_auth"):
+                                gw = f"{gw}/opennds_auth"
+                            tok = hashlib.sha256(f"{clean_hid}{FAS_KEY}".encode("utf-8")).hexdigest()
+                            custom_val = f"{rem_min}_{ul_kbps}_{dl_kbps}"
+                            qs_parts = [
+                                f"tok={tok}",
+                                f"custom={custom_val}",
+                                f"sessiontimeout={rem_min}",
+                                "redir=" + urllib.parse.quote("https://www.google.com", safe=""),
+                            ]
+                            return RedirectResponse(url=f"{gw}?{'&'.join(qs_parts)}", status_code=302)
                     except Exception:
                         pass
 
