@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ভাউচার কোড — Tamnova Hotspot</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --accent: #06b6d4;
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+      --used-bg: #f1f5f9;
+      --used-text: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #ecfeff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #4f46e5 0%, #7c3aed 55%, #0891b2 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 12px 28px -8px rgba(79, 70, 229, 0.35);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.3rem, 3.5vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .hero p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .gen-form {
+      display: grid;
+      grid-template-columns: 1fr 110px auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .gen-form select,
+    .gen-form input[type="number"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .gen-form select:focus,
+    .gen-form input[type="number"]:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .btn-create {
+      padding: 11px 20px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.5);
+      transition: transform 0.15s, filter 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-create:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-create:active {
+      transform: translateY(0);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 540px;
+      background: #ffffff;
+    }
+
+    thead th {
+      background: linear-gradient(90deg, #eff6ff, #f5f3ff);
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.92rem;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .code-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #312e81;
+      background: #eef2ff;
+      border: 1px dashed #818cf8;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .code-btn:hover {
+      background: #e0e7ff;
+      border-style: solid;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: lowercase;
+    }
+
+    .badge-unused {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .badge-used {
+      background: var(--used-bg);
+      color: var(--used-text);
+    }
+
+    .time-cell {
+      color: var(--muted);
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+
+      .hero {
+        padding: 16px;
+        border-radius: 14px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 14px;
+      }
+
+      .gen-form {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-create {
+        width: 100%;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div>
+        <h1>ভাউচার কোড</h1>
+        <p>নতুন ভাউচার তৈরি করুন এবং কোডের ওপর ট্যাপ করে কপি করুন</p>
+      </div>
+      <div class="stat-pill">
+        অব্যবহৃত: {{ unused_count if unused_count is defined else (vouchers | selectattr('status', 'equalto', 'unused') | list | length if vouchers is defined else 0) }} টি
+        {% if total_count is defined %}(সর্বশেষ {{ total_count }}টির মধ্যে){% else %}(সর্বশেষ ২০০টির মধ্যে){% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <form class="gen-form" method="post" action="/admin/gen-vouchers">
+        {% if pwd is defined %}
+        <input type="hidden" name="pwd" value="{{ pwd }}" />
+        {% endif %}
+        <select name="package_id" required>
+          {% for pkg in packages %}
+          <option value="{{ pkg.id }}">{{ pkg.name }} - ৳{{ pkg.price | int if pkg.price == (pkg.price | int) else pkg.price }}</option>
+          {% endfor %}
+        </select>
+        <input type="number" name="count" min="1" max="200" value="10" required />
+        <button type="submit" class="btn-create">তৈরি করুন</button>
+      </form>
+    </div>
+
+    <div class="card" style="padding: 12px;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>কোড</th>
+              <th>প্যাকেজ</th>
+              <th>অবস্থা</th>
+              <th>ব্যবহারের সময়</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in vouchers %}
+            <tr>
+              <td>
+                <button type="button" class="code-btn" onclick="copyCode('{{ v.code }}')" title="কপি করতে ক্লিক করুন">
+                  {{ v.code }}
+                </button>
+              </td>
+              <td>{{ v.package_name if v.package_name is defined and v.package_name else (v.pkg_name if v.pkg_name is defined and v.pkg_name else v.package_id) }}</td>
+              <td>
+                {% set st = (v.status or '') | lower %}
+                <span class="badge {{ 'badge-unused' if st == 'unused' else 'badge-used' }}">
+                  {{ v.status }}
+                </span>
+              </td>
+              <td class="time-cell">{{ v.used_at or '' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="4" style="text-align: center; color: #64748b; padding: 24px;">
+                কোনো ভাউচার পাওয়া যায়নি
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">কোড কপি হয়েছে!</div>
+
+  <script>
+    function copyCode(code) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(showToast).catch(() => fallbackCopy(code));
+      } else {
+        fallbackCopy(code);
+      }
+    }
+    function fallbackCopy(code) {
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast();
+    }
+    function showToast() {
+      const t = document.getElementById("toast");
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1600);
+    }
+  </script>
+</body>
+</html>
