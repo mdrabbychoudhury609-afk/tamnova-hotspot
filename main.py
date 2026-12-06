@@ -113,6 +113,7 @@ async def captive_portal(request: Request, fas: str = "", iv: str = "", renew: i
                             gw = gw.rstrip("/")
                             if not gw.endswith("/opennds_auth"):
                                 gw = f"{gw}/opennds_auth"
+                            gw = gw + "/"
                             tok = hashlib.sha256(f"{clean_hid}{FAS_KEY}".encode("utf-8")).hexdigest()
                             custom_val = f"{rem_min}_{ul_kbps}_{dl_kbps}"
                             qs_parts = [
@@ -162,6 +163,7 @@ def grant_access(pkg, client_mac, client_ip, gateway_url, hid):
         gw = gw.rstrip("/")
         if not gw.endswith("/opennds_auth"):
             gw = f"{gw}/opennds_auth"
+        gw = gw + "/"
 
         tok = hashlib.sha256(f"{clean_hid}{FAS_KEY}".encode("utf-8")).hexdigest()
         session_min = max(1, int(pkg.get("duration_minutes") or 60))
