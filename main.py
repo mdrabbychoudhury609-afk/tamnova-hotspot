@@ -1,5 +1,6 @@
 import os
 import hashlib
+import secrets
 import base64
 import urllib.parse
 from datetime import datetime, timedelta, timezone
@@ -35,7 +36,6 @@ async def health_check():
 @app.get("/", response_class=HTMLResponse)
 @app.get("/portal", response_class=HTMLResponse)
 async def captive_portal(request: Request, fas: str = "", iv: str = "", renew: int = 0):
-    print("FAS QUERY:", dict(request.query_params), flush=True)
     client_mac = "Unknown"
     client_ip = request.client.host if request.client else "Unknown"
     gateway_url = ""
@@ -112,25 +112,13 @@ async def captive_portal(request: Request, fas: str = "", iv: str = "", renew: i
         "helpline": HELPLINE_NUMBER
     })
 
-@app.post("/pay-demo")
-async def process_demo_payment(
-    package_id: int = Form(...),
-    client_mac: str = Form(...),
-    client_ip: str = Form(...),
-    gateway_url: str = Form(""),
-    hid: str = Form("")
-):
-    if not supabase:
-        raise HTTPException(status_code=500, detail="Database not configured")
+from html import escape as h
 
-    pkg_res = supabase.table("packages").select("*").eq("id", package_id).single().execute()
-    pkg = pkg_res.data
-    if not pkg:
-        raise HTTPException(status_code=404, detail="Package not found")
 
+def grant_access(pkg, client_mac, client_ip, gateway_url, hid):
     expires_at = datetime.now(timezone.utc) + timedelta(minutes=int(pkg["duration_minutes"]))
     supabase.table("sessions").insert({
-        "mac_address": client_mac,
+        "mac_address": client_mac or "Unknown",
         "ip_address": client_ip,
         "package_name": pkg["name"],
         "amount": pkg["price"],
@@ -139,8 +127,7 @@ async def process_demo_payment(
     }).execute()
 
     if gateway_url and hid:
-        token_raw = f"{hid}{FAS_KEY}".encode("utf-8")
-        tok = hashlib.sha256(token_raw).hexdigest()
+        tok = hashlib.sha256(f"{hid}{FAS_KEY}".encode("utf-8")).hexdigest()
         session_sec = int(pkg["duration_minutes"]) * 60
         auth_redirect = (
             f"{gateway_url}?tok={tok}"
@@ -152,11 +139,100 @@ async def process_demo_payment(
 
     return HTMLResponse(f"""
         <div style="font-family:sans-serif;text-align:center;padding:40px;">
-            <h2>পেমেন্ট সফল হয়েছে!</h2>
-            <p>প্যাকেজ: <b>{pkg['name']}</b></p>
-            <p>মেয়াদ শেষ হবে: {expires_at.strftime('%Y-%m-%d %H:%M UTC')}</p>
+            <h2>কোড সফল হয়েছে!</h2>
+            <p>প্যাকেজ: <b>{h(pkg['name'])}</b></p>
         </div>
     """)
+
+
+def err_page(msg):
+    return HTMLResponse(f"""
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <div style="font-family:sans-serif;text-align:center;padding:40px;">
+            <h3>{msg}</h3>
+            <p><a href="javascript:history.back()">ফিরে যান</a></p>
+        </div>
+    """, status_code=400)
+
+
+@app.post("/redeem")
+async def redeem(
+    code: str = Form(...),
+    client_mac: str = Form(""),
+    client_ip: str = Form(""),
+    gateway_url: str = Form(""),
+    hid: str = Form("")
+):
+    if not supabase:
+        raise HTTPException(status_code=500, detail="Database not configured")
+    code = "".join(ch for ch in code.upper() if ch.isalnum())
+    if len(code) < 6:
+        return err_page("কোড সঠিক নয়।")
+    claim = (
+        supabase.table("vouchers")
+        .update({"status": "used", "used_by_mac": client_mac, "used_at": datetime.now(timezone.utc).isoformat()})
+        .eq("code", code)
+        .eq("status", "unused")
+        .execute()
+    )
+    if not claim.data:
+        return err_page("কোডটি ভুল অথবা আগেই ব্যবহার হয়ে গেছে।")
+    pkg = supabase.table("packages").select("*").eq("id", claim.data[0]["package_id"]).single().execute().data
+    return grant_access(pkg, client_mac, client_ip, gateway_url, hid)
+
+
+VOUCHER_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def admin_ok(pwd: str) -> bool:
+    return ADMIN_PASSWORD != "admin1234" and secrets.compare_digest(pwd.encode(), ADMIN_PASSWORD.encode())
+
+
+@app.get("/admin/vouchers", response_class=HTMLResponse)
+async def vouchers_page(pwd: str = ""):
+    if ADMIN_PASSWORD == "admin1234":
+        return HTMLResponse("আগে Render এর Environment এ ADMIN_PASSWORD বদলে একটা শক্ত পাসওয়ার্ড দিন।")
+    if not admin_ok(pwd):
+        raise HTTPException(status_code=403)
+    pk = supabase.table("packages").select("*").order("price").execute().data or []
+    names = {p["id"]: p["name"] for p in pk}
+    opts = "".join(f"<option value='{p['id']}'>{h(p['name'])} - ৳{p['price']}</option>" for p in pk)
+    rows = supabase.table("vouchers").select("*").order("id", desc=True).limit(200).execute().data or []
+    unused = [r for r in rows if r["status"] == "unused"]
+    tr = "".join(
+        f"<tr><td>{r['code']}</td><td>{h(str(names.get(r['package_id'], r['package_id'])))}</td>"
+        f"<td>{r['status']}</td><td>{(r.get('used_at') or '')[:16]}</td></tr>"
+        for r in rows
+    )
+    return HTMLResponse(f"""
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <body style="font-family:sans-serif;max-width:640px;margin:20px auto;padding:0 12px">
+        <h3>ভাউচার কোড</h3>
+        <form method="post" action="/admin/gen-vouchers">
+            <input type="hidden" name="pwd" value="{h(pwd)}">
+            <select name="package_id">{opts}</select>
+            <input type="number" name="count" value="10" min="1" max="200" style="width:70px">
+            <button>তৈরি করুন</button>
+        </form>
+        <p>অব্যবহৃত: {len(unused)} টি (সর্বশেষ ২০০টির মধ্যে)</p>
+        <table border="1" cellpadding="6" style="border-collapse:collapse;width:100%">
+        <tr><th>কোড</th><th>প্যাকেজ</th><th>অবস্থা</th><th>ব্যবহারের সময়</th></tr>{tr}
+        </table></body>
+    """)
+
+
+@app.post("/admin/gen-vouchers")
+async def gen_vouchers(pwd: str = Form(...), package_id: int = Form(...), count: int = Form(10)):
+    if not admin_ok(pwd):
+        raise HTTPException(status_code=403)
+    count = max(1, min(count, 200))
+    rows = [
+        {"code": "".join(secrets.choice(VOUCHER_CHARS) for _ in range(8)), "package_id": package_id}
+        for _ in range(count)
+    ]
+    supabase.table("vouchers").insert(rows).execute()
+    return RedirectResponse(url="/admin/vouchers?pwd=" + urllib.parse.quote(pwd, safe=""), status_code=303)
+
 
 @app.get("/admin", response_class=HTMLResponse)
 async def admin_panel(request: Request, pwd: str = ""):
