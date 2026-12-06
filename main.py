@@ -126,15 +126,30 @@ def grant_access(pkg, client_mac, client_ip, gateway_url, hid):
         "expires_at": expires_at.isoformat()
     }).execute()
 
-    if gateway_url and hid:
-        tok = hashlib.sha256(f"{hid}{FAS_KEY}".encode("utf-8")).hexdigest()
-        session_sec = int(pkg["duration_minutes"]) * 60
-        auth_redirect = (
-            f"{gateway_url}?tok={tok}"
-            f"&sessionlength={session_sec}"
-            f"&uploadrate={pkg['upload_kbps']}"
-            f"&downloadrate={pkg['download_kbps']}"
-        )
+    clean_hid = (hid or "").strip()
+    gw = (gateway_url or "").strip()
+    if gw and clean_hid:
+        if not gw.startswith("http"):
+            gw = f"http://{gw}"
+        gw = gw.rstrip("/")
+        if not gw.endswith("/opennds_auth"):
+            gw = f"{gw}/opennds_auth"
+
+        tok = hashlib.sha256(f"{clean_hid}{FAS_KEY}".encode("utf-8")).hexdigest()
+        session_min = max(1, int(pkg.get("duration_minutes") or 60))
+        qs_parts = [
+            f"tok={tok}",
+            f"sessiontimeout={session_min}",
+            "redir=" + urllib.parse.quote("https://www.google.com", safe=""),
+        ]
+        ul_kbps = int(pkg.get("upload_kbps") or 0)
+        dl_kbps = int(pkg.get("download_kbps") or 0)
+        if ul_kbps > 0:
+            qs_parts.append(f"upload={ul_kbps}")
+        if dl_kbps > 0:
+            qs_parts.append(f"download={dl_kbps}")
+
+        auth_redirect = f"{gw}/?" + "&".join(qs_parts)
         return RedirectResponse(url=auth_redirect, status_code=303)
 
     return HTMLResponse(f"""
@@ -143,7 +158,6 @@ def grant_access(pkg, client_mac, client_ip, gateway_url, hid):
             <p>প্যাকেজ: <b>{h(pkg['name'])}</b></p>
         </div>
     """)
-
 
 def err_page(msg):
     return HTMLResponse(f"""
